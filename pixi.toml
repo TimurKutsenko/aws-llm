@@ -1,0 +1,51 @@
+[workspace]
+name = "aws-llm"
+version = "0.1.0"
+authors = ["TimurKutsenko <ribek0058@gmail.com>"]
+channels = ["conda-forge"]
+platforms = ["osx-arm64", "linux-64", "linux-aarch64"]
+
+[environments]
+dev = ["server_dev", "db", "devtools"]
+
+test = ["db", "devtools"]
+
+prod = ["server_prod", "db"]
+
+[tasks]
+dev = "uvicorn app.main:app --host 0.0.0.0 --port 8080 --reload"
+serve = "gunicorn -k uvicorn.workers.UvicornWorker app.main:app --bind 0.0.0.0:8080 --workers 2 --timeout 120"
+test = "pytest -q"
+lint = "ruff check ."
+typecheck = "mypy ."
+
+
+[dependencies]
+python = "3.13.*"
+
+[pypi-dependencies]
+fastapi = ">=0.117.1,<0.118"
+sqlalchemy = ">=2.0.43,<2.1"
+python-dotenv = ">=1.0.1, <1.1"
+
+[feature.server_dev.pypi-dependencies]
+uvicorn = ">=0.35.0,<0.36"
+
+[feature.server_prod.pypi-dependencies]
+gunicorn = ">=23.0.0,<24"
+uvicorn = ">=0.35.0,<0.36"
+
+[feature.db.pypi-dependencies]
+psycopg2-binary = ">=2.9.9,<2.10"
+psycopg2 = ">=2.9.9,<2.10"
+asyncpg = ">=0.30.0, <0.31"
+greenlet = ">=3.2.2, <4"
+
+
+[feature.devtools.pypi-dependencies]
+alembic = ">=1.16.5, <2"
+pytest = ">=8.4.2,<9"
+pytest-asyncio = ">=0.23,<0.24"
+ruff = "*"
+mypy = "*"
+
